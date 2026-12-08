@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- 아이스 아메리카노: 투명 컵 + 커피 + 얼음 + 빨대 -->
+  <defs>
+    <linearGradient id="coffee" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7c4a24"/><stop offset="1" stop-color="#2a150a"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e0f2fe" stop-opacity=".9"/><stop offset="1" stop-color="#bae6fd" stop-opacity=".5"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="113" rx="30" ry="4" fill="#000" opacity=".12"/>
+  <line x1="66" y1="70" x2="84" y2="4" stroke="#16a34a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M30 30 H90 L82 106 Q81 111 76 111 H44 Q39 111 38 106 Z" fill="url(#glass)" stroke="#94a3b8" stroke-width="1.5"/>
+  <path d="M33 46 H87 L81.6 104 Q81 108 76 108 H44 Q39 108 38.4 104 Z" fill="url(#coffee)"/>
+  <g fill="#fff" opacity=".55" stroke="#fff" stroke-opacity=".8">
+    <rect x="39" y="50" width="17" height="17" rx="3" transform="rotate(-12 47 58)"/>
+    <rect x="61" y="56" width="16" height="16" rx="3" transform="rotate(14 69 64)"/>
+    <rect x="47" y="73" width="15" height="15" rx="3" transform="rotate(6 54 80)"/>
+  </g>
+  <path d="M40 38 L36 98" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <rect x="26" y="25" width="68" height="8" rx="4" fill="#cbd5e1"/>
+  <g fill="#7dd3fc"><circle cx="94" cy="60" r="2"/><circle cx="26" cy="74" r="1.6"/><circle cx="92" cy="86" r="1.4"/></g>
+</svg>

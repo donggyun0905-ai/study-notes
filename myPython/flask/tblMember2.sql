@@ -1,0 +1,6 @@
+CREATE TABLE tblMember2(
+ id CHAR(30) PRIMARY KEY,
+ name CHAR(30) NOT NULL,
+ email  CHAR(30) NOT NULL,
+ year CHAR(30) NOT NULL
+)

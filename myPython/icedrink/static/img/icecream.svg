@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- 아이스크림: 와플콘 + 바닐라 · 딸기 두 스쿱 + 체리 -->
+  <defs>
+    <clipPath id="cone"><path d="M38 60 H82 L60 114 Z"/></clipPath>
+  </defs>
+  <path d="M38 60 H82 L60 114 Z" fill="#f59e0b"/>
+  <g clip-path="url(#cone)" stroke="#b45309" stroke-width="2">
+    <path d="M30 60 L80 116 M44 56 L94 112 M58 56 L100 104 M18 66 L64 118"/>
+    <path d="M90 60 L40 116 M76 56 L26 112 M62 56 L20 104 M102 66 L56 118"/>
+  </g>
+  <path d="M38 62 Q36 52 46 50 H74 Q84 52 82 62 Q78 68 72 63 Q66 70 60 64 Q54 70 48 63 Q42 68 38 62 Z" fill="#fef3c7" stroke="#fde68a"/>
+  <circle cx="60" cy="38" r="20" fill="#f472b6"/>
+  <path d="M41 44 Q44 54 50 48 Q55 56 60 50 Q66 57 70 49 Q76 54 79 44" fill="#f472b6"/>
+  <circle cx="53" cy="31" r="5" fill="#fff" opacity=".35"/>
+  <g stroke-width="2.4" stroke-linecap="round">
+    <path d="M50 42 l3 -2" stroke="#facc15"/><path d="M66 30 l3 2" stroke="#38bdf8"/>
+    <path d="M70 43 l-2 3" stroke="#fff"/><path d="M57 24 l3 1" stroke="#a3e635"/>
+    <path d="M62 45 l3 -1" stroke="#38bdf8"/>
+  </g>
+  <path d="M62 13 Q66 4 74 3" stroke="#15803d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <circle cx="61" cy="17" r="6.5" fill="#ef4444"/><circle cx="59" cy="15" r="2" fill="#fff" opacity=".6"/>
+</svg>

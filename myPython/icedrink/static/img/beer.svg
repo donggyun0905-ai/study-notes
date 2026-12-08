@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- 맥주: 호박색 맥주잔 + 하얀 거품 + 기포 -->
+  <defs>
+    <linearGradient id="beer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="56" cy="113" rx="34" ry="4" fill="#000" opacity=".12"/>
+  <path d="M80 50 H90 A12 12 0 0 1 102 62 V80 A12 12 0 0 1 90 92 H80" fill="none" stroke="#f59e0b" stroke-width="8"/>
+  <rect x="26" y="36" width="56" height="74" rx="9" fill="url(#beer)" stroke="#b45309" stroke-width="1.5"/>
+  <rect x="35" y="48" width="6" height="52" rx="3" fill="#fff" opacity=".35"/>
+  <rect x="62" y="48" width="4" height="52" rx="2" fill="#fff" opacity=".2"/>
+  <g fill="#fff" opacity=".7">
+    <circle cx="50" cy="90" r="2.2"/><circle cx="56" cy="76" r="1.6"/><circle cx="48" cy="64" r="1.8"/>
+    <circle cx="70" cy="84" r="1.4"/><circle cx="58" cy="98" r="1.6"/>
+  </g>
+  <g fill="#fff" stroke="#f1f5f9" stroke-width="1">
+    <rect x="24" y="32" width="60" height="12" rx="6"/>
+    <circle cx="33" cy="32" r="10"/><circle cx="49" cy="25" r="13"/>
+    <circle cx="67" cy="28" r="11"/><circle cx="80" cy="35" r="8"/>
+  </g>
+  <path d="M30 44 q2 8 5 0" fill="#fff"/><path d="M70 44 q2 10 5 0" fill="#fff"/>
+</svg>

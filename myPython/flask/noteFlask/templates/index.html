@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>메모장</title></head>
+<body>
+<h2>메모장</h2>
+
+<!-- 메모 등록 -->
+<form method="post" action="{{ url_for('add') }}">
+    <textarea name="content" rows="3" cols="50" required></textarea><br>
+    <button type="submit">저장</button>
+</form>
+
+<hr>
+
+<!-- 메모 목록 -->
+{% if memos %}
+    {% for memo in memos %}
+        <div>
+            [{{ memo.id }}] {{ memo.content }}<br>
+            <small>{{ memo.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+            <a href="{{ url_for('edit', memo_id=memo.id) }}">수정</a>
+            <form method="post" action="{{ url_for('delete', memo_id=memo.id) }}" style="display:inline"
+                  onsubmit="return confirm('삭제할까요?')">
+                <button type="submit">삭제</button>
+            </form>
+        </div><br>
+    {% endfor %}
+{% else %}
+    <p>등록된 메모가 없습니다.</p>
+{% endif %}
+</body>
+</html>

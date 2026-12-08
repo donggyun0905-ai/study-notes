@@ -1,0 +1,9 @@
+# tetsting.py : 물리적으로 저장된 모델을 로딩하여 판매량을 예측
+import joblib
+
+loaded_model = joblib.load('../model/saved_model.pkl')
+# 30, 82, 10, 5 : 최고기온, 불쾌지수, 강수확률, 요일 (토요일=5)
+new_prediction = loaded_model.predict([[30, 82, 10, 5]])
+print(f'예측 아이스 아메리카노 : {new_prediction[0][0]}')  # 176.6...
+print(f'예측 맥주 : {new_prediction[0][1]}')               # 139.6...
+print(f'예측 아이스크림 : {new_prediction[0][2]}')          # 157.5...

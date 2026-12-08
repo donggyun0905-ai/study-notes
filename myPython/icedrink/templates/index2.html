@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>음료 · 빙과류 판매량 예측 v2</title>
+  <!-- Tailwind CSS (Play CDN: 별도 설치 없이 class 이름만으로 스타일 적용, 인터넷 연결 필요) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // 자주 쓰는 색을 이름으로 등록 → bg-navy, border-brand 처럼 사용
+    tailwind.config = { theme: { extend: { colors: { navy: '#163250', brand: '#e315a2' } } } }
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+<!-- 상단: 남색 배경 + 초록 밑줄 -->
+<header class="bg-navy text-white border-b-4 border-brand">
+  <div class="max-w-4xl mx-auto px-4 py-7">
+    <h1 class="text-2xl md:text-3xl font-bold flex items-center gap-3">음료 · 빙과류 판매량 예측
+      <span class="bg-brand text-white text-sm font-bold px-3 py-1 rounded-full">버전 2</span></h1>
+    <p class="mt-1 text-sm text-slate-300">날씨와 요일을 입력하면 편의점 1점포의 하루 판매량을 예측합니다. (선형회귀 + 주말 · 더위 특성, R² 0.972)</p>
+  </div>
+</header>
+
+<main class="max-w-4xl mx-auto px-4">
+
+  <!-- 입력 form: name 속성값이 server.py의 request.form 키와 같아야 한다 -->
+  <form action="/" method="post" class="bg-white border border-slate-200 rounded-xl p-5 mt-5 grid grid-cols-2 md:grid-cols-3 gap-4">
+    <label class="flex flex-col gap-1.5 text-sm font-bold text-slate-500">최고기온 (℃)
+      <input type="number" step="0.1" name="temp_max" required placeholder="예) 30"
+             value="{{ form.temp_max if form else '' }}"
+             class="font-normal text-base text-slate-800 border border-slate-300 rounded-lg px-3 py-2.5 focus:outline-none focus:border-brand">
+    </label>
+    <label class="flex flex-col gap-1.5 text-sm font-bold text-slate-500">강수확률 (%)
+      <input type="number" step="1" min="0" max="100" name="precip_prob" required placeholder="예) 10"
+             value="{{ form.precip_prob if form else '' }}"
+             class="font-normal text-base text-slate-800 border border-slate-300 rounded-lg px-3 py-2.5 focus:outline-none focus:border-brand">
+    </label>
+    <label class="flex flex-col gap-1.5 text-sm font-bold text-slate-500">요일
+      <select name="weekday"
+              class="font-normal text-base text-slate-800 border border-slate-300 rounded-lg px-3 py-2.5 bg-white focus:outline-none focus:border-brand">
+        {% for y in yoils %}
+        <option value="{{ loop.index0 }}" {% if form and form.weekday == loop.index0|string %}selected{% endif %}>{{ y }}요일</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="flex flex-col gap-1.5 text-sm font-bold text-slate-500">불쾌지수
+      <input type="number" step="0.1" name="discomfort_index" placeholder="모르면 비워 두세요"
+             value="{{ form.discomfort_index if form else '' }}"
+             class="font-normal text-base text-slate-800 border border-slate-300 rounded-lg px-3 py-2.5 focus:outline-none focus:border-brand">
+    </label>
+    <label class="flex flex-col gap-1.5 text-sm font-bold text-slate-500">상대습도 (%)
+      <input type="number" step="1" min="0" max="100" name="rh" placeholder="불쾌지수가 비면 사용"
+             value="{{ form.rh if form else '' }}"
+             class="font-normal text-base text-slate-800 border border-slate-300 rounded-lg px-3 py-2.5 focus:outline-none focus:border-brand">
+    </label>
+    <button type="submit"
+            class="col-span-2 md:col-span-1 self-end bg-brand hover:brightness-95 text-white font-bold rounded-lg py-3">예측하기</button>
+  </form>
+
+  {% if error %}<p class="mt-3 font-bold text-red-700">{{ error }}</p>{% endif %}
+
+  <!-- 예측 결과가 있을 때만 보여 줌 (GET일 때는 products를 넘기지 않음) -->
+  {% if products %}
+  <section class="bg-white border border-slate-200 rounded-xl p-5 mt-5">
+    <div class="flex flex-wrap items-center gap-2 text-lg">
+      <span class="bg-brand text-white text-xs font-bold px-3 py-1 rounded-full">{{ yoils[weekday] }}요일</span>
+      <b>최고기온 {{ form.temp_max }}℃</b>
+      <span class="text-slate-500">· 강수확률 {{ form.precip_prob }}% · 불쾌지수 {{ discomfort_index }} ({{ di_note }})</span>
+    </div>
+
+    <!-- 상품별 예상 판매량 (아메리카노, 맥주, 아이스크림 순서) -->
+    {% set images = ['americano.svg', 'beer.svg', 'icecream.svg'] %}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+      {% for p in products %}
+      <div class="bg-slate-100 rounded-xl px-4 py-5 flex flex-col items-center text-center">
+        <!-- 상품 이미지: static/img 폴더의 svg 파일 (상품 순서와 이미지 순서가 같아야 함) -->
+        <div class="w-28 h-28 rounded-full bg-white shadow-md flex items-center justify-center">
+          <img src="{{ url_for('static', filename='img/' ~ images[loop.index0]) }}" alt="{{ p.name }}" class="w-20 h-20">
+        </div>
+        <span class="mt-3 font-bold text-slate-700">{{ p.name }}</span>
+        <p class="mt-1"><strong class="text-4xl text-navy">{{ "{:,}".format(p.count) }}</strong><span class="ml-1 font-bold text-slate-500">{{ p.unit }}</span></p>
+        <span class="mt-1 text-xs text-slate-500">하루 예상 판매량</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- 같은 날씨일 때 요일별 예상 판매량: 막대 높이 = 값 / 최댓값 -->
+    <h2 class="mt-6 mb-2 font-bold text-navy">같은 날씨일 때 요일별 예상 판매량</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {% for p in products %}
+      <div>
+        <p class="text-sm font-bold text-slate-600 mb-1">{{ p.name }}</p>
+        <div class="flex items-end gap-1.5 h-40 border-b border-slate-200">
+          {% for n in p.week %}
+          <div class="flex-1 h-full flex flex-col justify-end items-center">
+            <em class="not-italic text-[10px] mb-0.5 {{ 'text-brand font-bold' if loop.index0 == weekday else 'text-slate-500' }}">{{ n }}</em>
+            <i class="block w-full rounded-t {{ 'bg-brand' if loop.index0 == weekday else 'bg-slate-300' }}"
+               style="height: {{ (n / p.max * 100)|round(1) }}%"></i>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="flex gap-1.5 mt-1">
+          {% for y in yoils %}<small class="flex-1 text-center text-xs font-bold text-slate-500">{{ y }}</small>{% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <p class="text-xs text-slate-500 my-4">※ 버전 2: 요일 대신 주말 여부(weekend), 18℃를 넘은 만큼(heat)을 입력으로 쓰는 개선 모델(saved_model2.pkl)입니다. 그래서 평일 5일의 예측은 같습니다.<br>※ 수업용 합성 판매량으로 학습했습니다. 서울 기상 데이터(2010년~) 기준이며 실제 판매량과 다를 수 있습니다.</p>
+</main>
+</body>
+</html>

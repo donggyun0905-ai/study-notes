@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>메모 수정</title></head>
+<body>
+<h2>메모 수정 [{{ memo.id }}]</h2>
+<form method="post">
+    <textarea name="content" rows="5" cols="50" required>{{ memo.content }}</textarea><br>
+    <button type="submit">수정</button>
+</form>
+<a href="{{ url_for('index') }}">목록으로</a>
+</body>
+</html>

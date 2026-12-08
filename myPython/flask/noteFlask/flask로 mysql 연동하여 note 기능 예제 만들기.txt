@@ -1,0 +1,8 @@
+-noteFlask
+flask로 mysql 연동하여 note 기능 예제 만들기
+
+CREATE TABLE IF NOT EXISTS memo (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    content     TEXT NOT NULL,
+    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+);
