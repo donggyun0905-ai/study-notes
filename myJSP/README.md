@@ -84,6 +84,13 @@
 | [STUDY_NOTES.md](./STUDY_NOTES.md) | 환경 구축 + 예제 1~8로 배우는 JSP 문법 (종합본) |
 | [WAR_DEPLOY.md](./WAR_DEPLOY.md) | WAR 파일 구조/생성/배포 3가지 방법 |
 | [_templates](./_templates) | IntelliJ 파일 템플릿 원본 (Servlet 등) |
+| [index.jsp](./index.jsp) | 환경 확인 대시보드 — 톰캣·서블릿·JSP·JVM 버전, EL 계산, 아래 세 테스트로 가는 링크 |
+| [HelloServlet.java](./com/example/myapp/HelloServlet.java) | `@WebServlet("/hello")` 매핑 + 한글 파라미터 테스트 (`hello?name=홍길동`) |
+| [jstl-test.jsp](./jstl-test.jsp) | JSTL 3.0(`jakarta.tags.*`) 동작 확인 — 숫자·날짜 포맷, forEach |
+| [db-test.jsp](./db-test.jsp) · [DB.java](./com/example/myapp/db/DB.java) · [Member.java](./com/example/myapp/db/Member.java) | `db.properties`를 읽어 MySQL 연결 확인. 비밀번호는 [resources/db.properties.example](./resources/db.properties.example)을 복사해 `db.properties`로 만들고 채움 (실제 파일은 저장소에 안 올림) |
+| [Main.java](./Main.java) | "웹은 Tomcat으로 실행하세요" 안내만 출력 |
+| [ch15/ch15_flowchart.html](./ch15/ch15_flowchart.html) · [ch15/공지사항_기능_추가_매뉴얼.html](./ch15/공지사항_기능_추가_매뉴얼.html) | 계층형 게시판 흐름도(원본, ch15b에 테마 적용본 있음), 공지사항 기능 추가 매뉴얼 |
+| [ch16/투표프로그램_페이지흐름도.html](./ch16/투표프로그램_페이지흐름도.html) | 투표 프로그램 페이지 흐름도 |
 
 ---
 

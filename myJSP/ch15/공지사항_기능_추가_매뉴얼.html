@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>게시판 공지사항 기능 추가 매뉴얼</title>
+<style>
+  :root{
+    --main:#2c5f7c; --sub:#87b6c5; --bg:#f7f9fa; --code-bg:#1e2937;
+    --code-text:#e6e6e6; --border:#dbe4e8; --warn-bg:#fff4e5; --warn-border:#e8a33d;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:"Segoe UI","Malgun Gothic",sans-serif; margin:0; background:var(--bg);
+    color:#25313a; line-height:1.7;
+  }
+  .wrap{max-width:920px; margin:0 auto; padding:40px 24px 80px;}
+  h1{font-size:1.9em; color:var(--main); border-bottom:3px solid var(--main); padding-bottom:12px;}
+  h2{font-size:1.35em; color:var(--main); margin-top:48px; padding:10px 14px; background:#e8f0f3; border-left:6px solid var(--main); border-radius:4px;}
+  h3{font-size:1.1em; color:#1d4a63; margin-top:28px;}
+  p{margin:10px 0;}
+  table{border-collapse:collapse; width:100%; margin:14px 0; font-size:0.95em;}
+  th,td{border:1px solid var(--border); padding:8px 12px; text-align:left; vertical-align:top;}
+  th{background:var(--sub); color:#fff;}
+  tr:nth-child(even){background:#f0f5f7;}
+  code{background:#eef2f4; padding:2px 6px; border-radius:4px; font-family:Consolas,monospace; font-size:0.92em; color:#c0392b;}
+  pre{background:var(--code-bg); color:var(--code-text); padding:16px 18px; border-radius:8px; overflow-x:auto; font-size:0.88em; line-height:1.55;}
+  pre code{background:none; color:inherit; padding:0;}
+  .diff-add{color:#7ee787; display:block;}
+  .diff-del{color:#ff7b72; display:block; text-decoration:line-through; opacity:0.7;}
+  .badge{display:inline-block; padding:2px 10px; border-radius:12px; font-size:0.78em; font-weight:bold; color:#fff;}
+  .badge-add{background:#2e7d46;}
+  .badge-fix{background:#c0392b;}
+  .badge-file{background:var(--main);}
+  .warn{background:var(--warn-bg); border:1px solid var(--warn-border); border-left:6px solid var(--warn-border); padding:14px 18px; border-radius:6px; margin:16px 0;}
+  .warn strong{color:#a35c00;}
+  .step{background:#fff; border:1px solid var(--border); border-radius:8px; padding:16px 20px; margin:14px 0; box-shadow:0 1px 3px rgba(0,0,0,0.04);}
+  .toc{background:#fff; border:1px solid var(--border); border-radius:8px; padding:18px 24px;}
+  .toc a{color:var(--main); text-decoration:none;}
+  .toc a:hover{text-decoration:underline;}
+  .toc ol{margin:0; padding-left:20px;}
+  footer{margin-top:60px; padding-top:16px; border-top:1px solid var(--border); font-size:0.85em; color:#8a99a3; text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>📌 게시판 공지사항(공지글) 기능 추가 매뉴얼</h1>
+<p><strong>대상 파일:</strong> <code>BoardBean.java</code>, <code>BoardMgr.java</code>, <code>list.jsp</code>, <code>post.jsp</code>, <code>table.sql</code> &nbsp;|&nbsp; <strong>패키지:</strong> <code>ch15</code></p>
+
+<div class="toc">
+<strong>목차</strong>
+<ol>
+<li><a href="#overview">기능 개요</a></li>
+<li><a href="#db">1. table.sql — DB 스키마 수정 (필수 선행 작업)</a></li>
+<li><a href="#bean">2. BoardBean.java 변경 사항</a></li>
+<li><a href="#mgr">3. BoardMgr.java 변경 사항</a></li>
+<li><a href="#jsp">4. list.jsp 변경 사항</a></li>
+<li><a href="#post">5. post.jsp — 공지등록 체크박스</a></li>
+<li><a href="#flow">6. 전체 동작 흐름</a></li>
+<li><a href="#test">7. 테스트 체크리스트</a></li>
+</ol>
+</div>
+
+<h2 id="overview">✅ 기능 개요</h2>
+<p>
+게시판 목록(<code>list.jsp</code>)에서 <strong>일반 게시글과 별도로 상단에 고정 노출되는 공지사항</strong>을 추가하는 기능입니다.
+글쓰기 시 <code>mode</code> 값으로 공지 여부를 구분하며, 목록 조회 시 일반글 목록에서는 공지글을 제외하고,
+1페이지 상단에는 공지글만 별도로 출력합니다.
+</p>
+<table>
+<tr><th>구분</th><th>mode 값</th><th>의미</th></tr>
+<tr><td>일반 게시글</td><td><code>0</code> (기본값)</td><td>페이징 대상, 일반 목록에 출력</td></tr>
+<tr><td>공지글</td><td><code>1</code></td><td>페이징 제외, 1페이지 상단 고정 출력</td></tr>
+</table>
+
+<h2 id="db">🗄️ 1. table.sql — DB 스키마 수정 <span class="badge badge-fix">필수</span></h2>
+<div class="warn">
+<strong>⚠️ 반드시 먼저 확인하세요</strong><br>
+업로드된 <code>table.sql</code>에는 <code>mode</code> 컬럼이 정의되어 있지 않습니다.
+그런데 수정된 <code>BoardMgr.java</code>는 <code>insertBoard()</code>와 <code>getBoardNoticeList()</code>에서
+<code>mode</code> 컬럼을 그대로 사용하므로, 컬럼을 추가하지 않으면
+<strong><code>Unknown column 'mode' in 'field list'</code></strong> SQL 에러가 발생합니다.
+</div>
+
+<p>기존 테이블을 유지한 채 컬럼만 추가하려면 아래 ALTER 문을 실행합니다. (신규 테이블을 만드는 경우라면 <code>table.sql</code>의 CREATE TABLE 구문에 <code>mode varchar(1) DEFAULT '0'</code> 컬럼을 직접 추가해도 됩니다.)</p>
+<pre><code>ALTER TABLE tblBoard ADD COLUMN mode varchar(1) DEFAULT '0';</code></pre>
+<p>기존에 등록되어 있던 게시글은 <code>mode</code> 값이 <code>NULL</code>이 아니라 <code>DEFAULT '0'</code>이 적용되어 자동으로 일반글(<code>0</code>) 처리됩니다.</p>
+
+<h2 id="bean">🧱 2. BoardBean.java 변경 사항</h2>
+<p><code>mode</code> 값을 담고 꺼내 쓰기 위해 필드와 getter/setter, 그리고 <code>mode</code>를 포함한 생성자가 추가되었습니다.</p>
+<pre><code>private String filesize;
+<span class="diff-add">private String mode;</span>
+
+public BoardBean() {}
+
+// 기존 13개 필드 생성자 (하위 호환용으로 유지)
+public BoardBean(int num, ..., String filename, int filesize) { ... }
+
+<span class="diff-add">// mode 포함 14개 필드 생성자 (신규)
+public BoardBean(int num, String name, String subject, String content, int pos, int depth, int ref,
+        String regdate, String pass, String ip, int count, String filename, int filesize, String mode) {
+    super();
+    this.num = num;
+    ...
+    this.filesize = filesize;
+    this.mode = mode;
+}</span>
+
+...
+
+<span class="diff-add">public String getMode() {
+    return mode;
+}
+
+public void setMode(String mode) {
+    this.mode = mode;
+}</span></code></pre>
+<table>
+<tr><th>포인트</th><th>설명</th></tr>
+<tr><td>필드 타입 <code>String</code></td><td><code>int</code>가 아닌 <code>String</code>으로 선언 — DB 컬럼도 <code>varchar(1)</code>이라 <code>rs.getString("mode")</code>/<code>pstmt.setString(...)</code>과 타입이 일치</td></tr>
+<tr><td>기존 13개 필드 생성자 유지</td><td><code>mode</code>가 없던 기존 코드(있다면)를 깨지 않도록 이전 생성자를 삭제하지 않고 오버로딩으로 추가</td></tr>
+<tr><td><code>getMode()</code>/<code>setMode()</code></td><td><code>BoardMgr.getBoardNoticeList()</code>와 <code>list.jsp</code>에서 바로 이 getter/setter를 사용</td></tr>
+</table>
+
+<h2 id="mgr">🧩 3. BoardMgr.java 변경 사항</h2>
+
+<h3>2-1. <code>insertBoard()</code> — 공지 여부 저장 <span class="badge badge-add">추가</span></h3>
+<p>글쓰기 폼에서 넘어온 <code>mode</code> 파라미터를 받아 INSERT 문에 함께 저장하도록 변경되었습니다. 값이 없으면 기본값 <code>"0"</code>(일반글) 처리됩니다.</p>
+<pre><code>String mode = multi.getParameter("mode");
+<span class="diff-add">if(mode==null)
+    mode = "0";</span>
+
+sql = "insert tblBoard(name, content, subject, ref, pos, depth,";
+sql += "regdate, pass, count, ip, filename, filesize<span class="diff-add">, mode</span>)";
+sql += "values(?, ?, ?, ?, 0, 0, now(), ?, 0, ?, ?, ?<span class="diff-add">, ?</span>)";
+pstmt = con.prepareStatement(sql);
+...
+pstmt.setInt(8, filesize);
+<span class="diff-add">pstmt.setString(9, mode);</span></code></pre>
+<div class="warn">
+<strong>연동 필요:</strong> 글쓰기 화면(<code>post.jsp</code> 등)에 <code>mode</code> 값을 보낼 UI(체크박스 등)가 없다면
+공지글을 실제로 등록할 방법이 없습니다. 예: <code>&lt;input type="checkbox" name="mode" value="1"&gt; 공지글로 등록</code>
+(체크 안 하면 파라미터 자체가 안 넘어가므로 <code>mode==null → "0"</code> 처리가 정상 동작합니다.)
+</div>
+
+<h3>2-2. <code>getBoardNoticeList()</code> — 공지글 전용 조회 메서드 <span class="badge badge-add">신규 메서드</span></h3>
+<p>mode가 <code>1</code>인 게시글만 조회하는 메서드가 새로 추가되었습니다. 페이징 없이 공지글 전체를 반환합니다.</p>
+<pre><code>public Vector&lt;BoardBean&gt; getBoardNoticeList(){
+    ...
+    sql = "select * from tblBoard where mode = 1";
+    pstmt = con.prepareStatement(sql);
+    rs = pstmt.executeQuery();
+    while(rs.next()) {
+        BoardBean bean = new BoardBean();
+        bean.setNum(rs.getInt("num"));
+        bean.setName(rs.getString("name"));
+        bean.setSubject(rs.getString("subject"));
+        bean.setPos(rs.getInt("pos"));
+        bean.setRef(rs.getInt("ref"));
+        bean.setDepth(rs.getInt("depth"));
+        bean.setRegdate(rs.getString("regdate"));
+        bean.setCount(rs.getInt("count"));
+        bean.setFilename(rs.getString("filename"));
+        bean.setMode(rs.getString("mode"));
+        vlist.add(bean);
+    }
+    ...
+}</code></pre>
+<div class="warn">
+<strong>✅ 확인됨:</strong> <code>BoardBean.java</code>에 <code>mode</code> 필드와 <code>getMode()</code>/<code>setMode()</code>가 이미 추가되어 있어
+(<a href="#bean">2. BoardBean.java 변경 사항</a> 참고) 이 메서드가 컴파일 에러 없이 정상 동작합니다.
+</div>
+
+<h3>2-3. <code>getBoardList()</code> — 일반 목록에서 공지글 제외 <span class="badge badge-fix">조건 추가</span></h3>
+<pre><code>// 검색이 아닐 때
+sql = "select * from tblBoard <span class="diff-add">where mode !=1</span> order by ref desc, pos limit ?, ?";
+
+// 검색일 때
+sql = "select * from tblBoard <span class="diff-add">where mode !=1 and</span> " + keyField + " like ? ";
+sql+= "order by ref desc, pos limit ?, ?";</code></pre>
+<p>공지글이 일반 목록에도 같이 뜨면 중복 노출되므로, <code>mode !=1</code> 조건으로 공지글을 제외한 것입니다.</p>
+
+<h3>2-4. <code>getTotalCount()</code> — 전체 게시물 수 집계에서도 공지글 제외 <span class="badge badge-fix">조건 추가</span></h3>
+<pre><code>sql = "select count(*) from tblBoard <span class="diff-add">where mode !=1</span>";
+// 검색일 때
+sql = "select count(*) from tblBoard <span class="diff-add">where mode !=1 and</span> " + keyField + " like ? ";</code></pre>
+<p>페이징 계산에 쓰이는 총 건수에서 공지글을 빼야 페이지 수가 정확히 맞습니다.</p>
+
+<h2 id="jsp">🖥️ 4. list.jsp 변경 사항</h2>
+<p>제공된 <code>list.jsp</code>는 이미 공지 기능이 반영된 최종본입니다. 핵심 추가 블록은 다음과 같습니다.</p>
+
+<h3>3-1. 상단 useBean 및 댓글 mgr 추가</h3>
+<pre><code>&lt;jsp:useBean id="mgr" class="ch15.BoardMgr"/&gt;
+<span class="diff-add">&lt;jsp:useBean id="cmgr" class="ch15.BCommentMgr"/&gt;</span></code></pre>
+
+<h3>3-2. 공지 리스팅 블록 — <code>nowPage==1</code>일 때만 출력 <span class="badge badge-add">추가</span></h3>
+<pre><code>&lt;!-- 공지 리스팅 Start: nowPage=1 적용--&gt;
+&lt;%
+    if(nowPage==1){
+        Vector&lt;BoardBean&gt; nvlist = mgr.getBoardNoticeList();
+        for(int i=0;i&lt;nvlist.size();i++){
+            BoardBean bean = nvlist.get(i);
+            ...
+%&gt;
+&lt;tr align="center" bgcolor="#87b6c5"&gt;
+    &lt;td&gt;공지&lt;/td&gt;
+    &lt;td align="left"&gt;...제목/첨부/댓글수...&lt;/td&gt;
+    &lt;td&gt;&lt;%=name%&gt;&lt;/td&gt;
+    &lt;td&gt;&lt;%=regdate%&gt;&lt;/td&gt;
+    &lt;td&gt;&lt;%=count%&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;%
+        }
+    }
+%&gt;
+&lt;!-- 공지 리스팅 End--&gt;</code></pre>
+<table>
+<tr><th>포인트</th><th>설명</th></tr>
+<tr><td><code>nowPage==1</code> 조건</td><td>2페이지 이후에는 공지글이 중복 노출되지 않도록 1페이지에서만 표시</td></tr>
+<tr><td>번호 컬럼</td><td>일반글은 순번(<code>totalRecord-start-i</code>)이지만 공지글은 <code>"공지"</code> 텍스트 고정 출력</td></tr>
+<tr><td>배경색 <code>#87b6c5</code></td><td>일반 행과 시각적으로 구분되도록 별도 배경색 적용</td></tr>
+<tr><td>댓글 수 표시</td><td><code>cmgr.getBCommentCount(num)</code>로 공지글도 댓글 개수를 함께 출력</td></tr>
+</table>
+
+<h2 id="post">📝 5. post.jsp — 공지등록 체크박스 <span class="badge badge-add">추가</span></h2>
+<p>글쓰기 화면에 공지 여부를 선택할 수 있는 체크박스가 추가되었습니다. 이 값이 <code>BoardMgr.insertBoard()</code>의 <code>mode</code> 파라미터로 그대로 전달됩니다.</p>
+<pre><code>&lt;tr&gt;
+    &lt;td&gt;내용타입&lt;/td&gt;
+    &lt;td&gt; HTML&lt;input type="radio" name="contentType" value="HTTP" &gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;
+    TEXT&lt;input type="radio" name="contentType" value="TEXT" checked&gt;
+    &lt;/td&gt;
+&lt;/tr&gt;
+<span class="diff-add">&lt;tr&gt;
+    &lt;td&gt;공지등록&lt;/td&gt;
+    &lt;td&gt;공지&lt;input type="checkbox" name="mode" value="1"&gt;
+    &lt;/td&gt;
+&lt;/tr&gt;</span></code></pre>
+<table>
+<tr><th>포인트</th><th>설명</th></tr>
+<tr><td>체크박스 <code>name="mode"</code></td><td>폼 필드명이 <code>BoardMgr.insertBoard()</code>가 읽는 파라미터명(<code>mode</code>)과 정확히 일치해야 함</td></tr>
+<tr><td>체크 시 값</td><td><code>value="1"</code> → 공지글로 등록</td></tr>
+<tr><td>체크 안 할 시</td><td>checkbox는 선택 안 하면 파라미터 자체가 전송되지 않음 → <code>request.getParameter("mode")</code>가 <code>null</code> → <code>insertBoard()</code>에서 <code>"0"</code>(일반글)로 기본 처리됨</td></tr>
+</table>
+<div class="warn">
+<strong>확인 사항:</strong> 폼의 <code>action="boardPost"</code>가 실제로 <code>doPost()</code>에서 <code>request.getParameter("mode")</code>가 아니라
+<code>MultipartRequest</code>를 통해 파라미터를 읽는 서블릿(<code>BoardPostServlet</code> 등)으로 연결되어 있어야
+<code>multi.getParameter("mode")</code> 방식과 일치합니다. 서블릿 쪽 구현도 함께 점검하세요.
+</div>
+
+<h2 id="flow">🔄 6. 전체 동작 흐름</h2>
+<div class="step"><strong>① 글쓰기</strong> — 사용자가 <code>post.jsp</code>에서 공지 체크박스(<code>mode=1</code>)를 선택하고 등록 → <code>insertBoard()</code>가 <code>mode</code> 값을 함께 INSERT</div>
+<div class="step"><strong>② 목록 조회 (1페이지)</strong> — <code>list.jsp</code>가 <code>getBoardNoticeList()</code>로 공지글을 먼저 상단에 출력 → 이어서 <code>getBoardList()</code>(공지 제외)로 일반글 출력</div>
+<div class="step"><strong>③ 목록 조회 (2페이지 이후)</strong> — <code>nowPage!=1</code>이므로 공지 블록은 건너뛰고 일반글만 페이징되어 출력</div>
+<div class="step"><strong>④ 총 건수/페이지 계산</strong> — <code>getTotalCount()</code>가 공지글을 제외한 수치를 반환하므로 페이징 블록 수가 정확하게 계산됨</div>
+
+<h2 id="test">🧪 7. 테스트 체크리스트</h2>
+<table>
+<tr><th>번호</th><th>확인 항목</th></tr>
+<tr><td>1</td><td><code>table.sql</code>에 <code>mode</code> 컬럼 추가(또는 ALTER) 완료 여부</td></tr>
+<tr><td>2</td><td><code>BoardBean</code>의 <code>mode</code> 필드 + getter/setter 정상 반영 <em>(완료 확인됨)</em></td></tr>
+<tr><td>3</td><td>post.jsp의 <code>&lt;input type="checkbox" name="mode" value="1"&gt;</code>가 정상 렌더링되는지, 체크 후 등록 시 <code>mode=1</code>이 서버로 전달되는지</td></tr>
+<tr><td>4</td><td>공지글 등록 후 1페이지 상단에 배경색과 함께 정상 노출되는지</td></tr>
+<tr><td>5</td><td>2페이지 이동 시 공지글이 중복으로 뜨지 않는지</td></tr>
+<tr><td>6</td><td>일반 목록/검색 결과에 공지글이 섞여 나오지 않는지 (<code>mode !=1</code> 조건 반영 확인)</td></tr>
+<tr><td>7</td><td>공지글이 있는 상태에서 전체 페이지 수가 공지글 제외 기준으로 정확히 계산되는지</td></tr>
+<tr><td>8</td><td>공지글 삭제 시 <code>deleteBoard()</code>가 정상 동작하는지 (mode 조건 없이 num 기준 삭제라 영향 없음)</td></tr>
+</table>
+
+<footer>ch15 게시판 프로젝트 — 공지사항 기능 추가 매뉴얼</footer>
+</div>
+</body>
+</html>
