@@ -195,6 +195,8 @@ C:\Users\<사용자>\StudioProjects\
 └── 공부노트\  2026-10-15.md   (날짜별 일지 — 이 폴더는 주제별 정리본)
 ```
 
+이 저장소에서는 날짜별 일지를 [개발일지/2026-10-15.md](./개발일지/2026-10-15.md)에 넣었고, ch04 실행에 필요한 `assets/sample.jpg`와 ch03의 `lib/MaterialApp 구조.jpg`(구조 그림)도 함께 넣었습니다. `secondapp`은 Flutter 기본 템플릿(카운터 앱) 그대로라 옮기지 않았습니다.
+
 > Flutter는 `lib\main.dart` 하나만 진입점으로 쓰므로, `mainN.dart`를 실행할 때는
 > `flutter run -t lib/mainN.dart` 또는 Android Studio에서 `void main()` 옆 ▶ 를 누릅니다.
 
